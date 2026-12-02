@@ -105,11 +105,15 @@ up unstyled. If the Codex adopts the same fix, drop these two patches.
 
 ## Known gaps
 
-- **The leather table says "DRAW STEEL"**: the playmat's embossed logo is an
-  engine resource (`Assets/Resources/Tabletop/TabletopLogo.png`, used by
-  `UICompositeCamera.cs`), the same for both white labels. Needs a DMHub logo
-  and a white-label switch in the engine. The marble and stars surfaces have
-  logos of their own to check.
+- **`DMHub Game Hud/Tabletop.lua` is ahead of its pin** (2026-12-01): DMHub
+  has its own tables (only Stone for now; the Codex's, leather included, are
+  not offered). This was made upstream in the Codex's `Tabletop.lua`
+  (`whiteLabel` on each `TABLE_SURFACES` entry, `TABLE_SURFACES.default`) and
+  hand-applied here to the older synced copy, so the next sync brings it over
+  unchanged. That holds only once the Codex commit carrying it is the one
+  synced from. Until then, a sync from an older pin drops it: check
+  `TABLE_SURFACES.default` after syncing. See `TABLETOP_MAP_WINDOWS.md`,
+  "White labels: separate tables", in the engine repo.
 - **Chat and rolls are split**, as in the Codex: the Chat panel shows talk,
   the Action Log shows rolls (both in one rail group). d20 used to show rolls
   inline in chat.

@@ -29,18 +29,36 @@ local g_layoutSetting = setting{
 }
 
 --The built-in surfaces. One with `dice` (a dice-set asset id) matches that
---premium dice set and is offered only to accounts that own it.
+--premium dice set and is offered only to accounts that own it. `whiteLabel`
+--(dmhub.whiteLabel: "mcdm" for the Codex, "dmhub" for DMHub) is the white
+--label whose table it is: each has its own tables, none shared.
 local TABLE_SURFACES = {
-    {id = "leather", text = "Leather"},
-    {id = "felt", text = "Felt"},
-    {id = "stars", text = "Sea of Stars", dice = "8a2a0ab2-d9e2-4ee4-a215-a480033ef6a6"},
-    {id = "marble", text = "Marble"},
-    {id = "darkmarble", text = "Dark Marble"},
-    {id = "llianar", text = "Llianar", dice = "c9606a08-22a6-49f0-ab2e-3d137ed7c874"},
-    {id = "soulkiller", text = "Soulkiller", dice = "28c8efb2-81d9-416a-996a-436f8b09e840"},
-    {id = "terransteel", text = "Terran Steel", dice = "67dcc6a6-e39c-4e36-8f12-67be4b6b51c2"},
-    {id = "zodiakol", text = "Zodiakol", dice = "a1dd7e1a-585e-4203-9fb1-bb3477da32ce"},
+    {id = "leather", text = "Leather", whiteLabel = "mcdm"},
+    {id = "stone", text = "Stone", whiteLabel = "dmhub"},
+    {id = "felt", text = "Felt", whiteLabel = "mcdm"},
+    {id = "stars", text = "Sea of Stars", dice = "8a2a0ab2-d9e2-4ee4-a215-a480033ef6a6", whiteLabel = "mcdm"},
+    {id = "marble", text = "Marble", whiteLabel = "mcdm"},
+    {id = "darkmarble", text = "Dark Marble", whiteLabel = "mcdm"},
+    {id = "llianar", text = "Llianar", dice = "c9606a08-22a6-49f0-ab2e-3d137ed7c874", whiteLabel = "mcdm"},
+    {id = "soulkiller", text = "Soulkiller", dice = "28c8efb2-81d9-416a-996a-436f8b09e840", whiteLabel = "mcdm"},
+    {id = "terransteel", text = "Terran Steel", dice = "67dcc6a6-e39c-4e36-8f12-67be4b6b51c2", whiteLabel = "mcdm"},
+    {id = "zodiakol", text = "Zodiakol", dice = "a1dd7e1a-585e-4203-9fb1-bb3477da32ce", whiteLabel = "mcdm"},
 }
+
+--Only this white label's tables stay in the list; the other's ids are kept in
+--`otherLabel`, so SyncSurface can move a choice of one to this label's
+--default. The default is this label's first table (the engine's
+--UICompositeCamera.DefaultTableSurface: leather in the Codex, stone in
+--DMHub), which is never locked or unpublished.
+TABLE_SURFACES.otherLabel = {}
+for i = #TABLE_SURFACES, 1, -1 do
+    local surface = TABLE_SURFACES[i]
+    if surface.whiteLabel ~= nil and surface.whiteLabel ~= dmhub.whiteLabel then
+        TABLE_SURFACES.otherLabel[surface.id] = true
+        table.remove(TABLE_SURFACES, i)
+    end
+end
+TABLE_SURFACES.default = TABLE_SURFACES[1].id
 
 --Whether this account may use a surface: true unless it comes with a dice set
 --the account doesn't own. Admin accounts get every one (David, 2026-10-16). dice.GetAvailableDice walks the account's shop
@@ -86,7 +104,7 @@ local g_surfaceSetting = setting{
     help = "What the table behind the map windows looks like.",
     storage = "preference",
     editor = "dropdown",
-    default = "leather",
+    default = TABLE_SURFACES.default,
     enumCalc = function()
         local result = {}
         local function Add(surfaces)
@@ -11977,10 +11995,11 @@ dmhub.RegisterEventHandler("ChangeCurrentFloor", function()
 end)
 
 --Keeps the engine's table surface in step with this user's choice. A
---surface no longer offered (Wood and Slate were removed) is changed to the
---default once, so the settings dropdown and the menu show what is drawn. One
---whose dice set this account doesn't own draws as leather but stays chosen:
---the inventory may just not have loaded yet.
+--surface no longer offered (Wood and Slate were removed, and the other white
+--label's are left out of TABLE_SURFACES) is changed to the default once, so
+--the settings dropdown and the menu show what is drawn. One whose dice set
+--this account doesn't own draws as the default but stays chosen: the
+--inventory may just not have loaded yet.
 SyncSurface = function()
     local surface = g_surfaceSetting:Get()
     if surface ~= "custom" then
@@ -11992,10 +12011,10 @@ SyncSurface = function()
             end
         end
         if known == nil then
-            surface = "leather"
+            surface = TABLE_SURFACES.default
             g_surfaceSetting:Set(surface)
         elseif not TABLE_SURFACES.Offered(known) then
-            surface = "leather"
+            surface = TABLE_SURFACES.default
         end
     end
     local image = g_surfaceImageSetting:Get()
