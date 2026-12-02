@@ -27,6 +27,7 @@
       "order": [
         "Utils",
         "UIText",
+        "GameRulesText",
         "CoroutineUtils",
         "PrettyPrint",
         "SourceReference",
@@ -429,6 +430,9 @@
         "MontageDocument",
         "CampaignTrackerPanel",
         "GameOfChance",
+        "GameOfChanceTurns",
+        "LiarsDiceBidder",
+        "LiarsDice",
         "ShellGame"
       ],
       "order": [
@@ -445,7 +449,14 @@
         "TornPuzzleShapes",
         "RichTornPuzzle",
         "PuzzleTerminal",
+        "PuzzleRunes",
+        "PuzzleWardGen",
+        "PuzzleWardedSeal",
+        "PuzzleCombination",
         "GameOfChance",
+        "GameOfChanceTurns",
+        "LiarsDiceBidder",
+        "LiarsDice",
         "ShellGame",
         "Bar",
         "LinkResolution",
@@ -472,7 +483,10 @@
         "RichVideo",
         "CampaignTrackerPanel",
         "RichResource",
-        "HeroicTestDocument"
+        "HeroicTestDocument",
+        "PuzzlePlace",
+        "PuzzlePlaceMap",
+        "PuzzleShare"
       ],
       "guid": "9faff4af-4f18-46ab-8372-a38ef36f6a21"
     },

@@ -3,6 +3,32 @@ local mod = dmhub.GetModLoading()
 RegisterGameType("GameSystem")
 RegisterGameType("RollRules")
 
+--Observers of play, by id, so a reload of the observing mod replaces its observer.
+--The shared Codex mods report moments of play here (a chat roll, a table roll); the
+--Codex's own rules document every moment in its DMHub Game Rules/Creature.lua.
+local g_playObservers = {}
+
+--- Registers functions told about things that happen in play.
+--- @param id string Unique name for this observer.
+--- @param handlers table<string, function> A function per moment name.
+function GameSystem.RegisterPlayObserver(id, handlers)
+	g_playObservers[id] = handlers
+end
+
+--- Tells every observer that something happened. A failing observer is logged and stops nothing.
+--- @param moment string
+function GameSystem.NotifyPlayObservers(moment, ...)
+	for id,handlers in pairs(g_playObservers) do
+		local fn = handlers[moment]
+		if fn ~= nil then
+			local ok, err = pcall(fn, ...)
+			if not ok then
+				print("GameSystem:: play observer failed:", id, moment, err)
+			end
+		end
+	end
+end
+
 GameSystem.rollTypes = {}
 GameSystem.leveledProficiencyTypes = {}
 
